@@ -1,0 +1,700 @@
+pridaj tam interaktivne slidre na ppc spend, hodinovku a ine zaujimave ukzaovatele grafy a statistyky co potrebujme pre moj bussines, priestor na fixne mesacne naklady napr. ako to potom budem vediet niekd eonline zazdielat ostatnym clenom temui zadarmo nech aj oni mozu pozriet a upravovta ?
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lejer — Price Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f0d;
+    --surface: #1a1a17;
+    --surface2: #232320;
+    --border: #2e2e2a;
+    --accent: #c8a96e;
+    --accent2: #7eb88a;
+    --danger: #c06060;
+    --warn: #c8944a;
+    --text: #e8e6df;
+    --muted: #7a7870;
+    --green: #7eb88a;
+    --orange: #c8944a;
+    --red: #c06060;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    min-height: 100vh;
+    padding: 2rem;
+  }
+
+  header {
+    display: flex;
+    align-items: baseline;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.5rem;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+  }
+
+  header span {
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  /* PARAMS PANEL */
+  .params {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    position: sticky;
+    top: 1rem;
+  }
+
+  .params-title {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  .param-group {
+    margin-bottom: 1.25rem;
+  }
+
+  .param-group-label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.6rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .param-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 0.5rem;
+  }
+
+  .param-row label {
+    color: var(--muted);
+    font-size: 11px;
+    flex: 1;
+    white-space: nowrap;
+  }
+
+  .param-row input[type=range] {
+    width: 80px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .param-row input[type=number] {
+    width: 70px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    padding: 3px 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    text-align: right;
+  }
+
+  .param-row input[type=number]:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .param-val {
+    font-size: 12px;
+    color: var(--accent);
+    min-width: 52px;
+    text-align: right;
+  }
+
+  /* MAIN CONTENT */
+  .main { display: flex; flex-direction: column; gap: 1.5rem; }
+
+  /* SUMMARY CARDS */
+  .summary-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+  }
+
+  .card-label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .card-val {
+    font-size: 22px;
+    font-family: 'Playfair Display', serif;
+    color: var(--accent);
+  }
+
+  .card-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  /* TABLE */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .table-header {
+    padding: 1rem 1.25rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .table-header-title {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead th {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 8px 10px;
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  thead th:first-child { text-align: left; }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+
+  tbody td {
+    padding: 9px 10px;
+    text-align: right;
+    font-size: 12px;
+    color: var(--text);
+  }
+
+  tbody td:first-child {
+    text-align: left;
+    color: var(--accent);
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .price-input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    padding: 4px 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    text-align: right;
+    width: 72px;
+    transition: border-color 0.15s;
+  }
+
+  .price-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .badge-green { background: rgba(126,184,138,0.15); color: var(--green); }
+  .badge-orange { background: rgba(200,148,74,0.15); color: var(--orange); }
+  .badge-red { background: rgba(192,96,96,0.15); color: var(--red); }
+
+  .cost-breakdown {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+  }
+
+  .cost-breakdown-title {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  .bar-row {
+    display: grid;
+    grid-template-columns: 160px 1fr 60px;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .bar-label { font-size: 11px; color: var(--muted); }
+
+  .bar-track {
+    background: var(--surface2);
+    border-radius: 2px;
+    height: 6px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+
+  .bar-val { font-size: 11px; color: var(--text); text-align: right; }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+  }
+
+  footer {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    gap: 2rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Lejer</h1>
+  <span>Price Breakdown Dashboard</span>
+</header>
+
+<div class="layout">
+
+  <!-- PARAMS -->
+  <div class="params">
+    <div class="params-title">Parametre</div>
+
+    <div class="param-group">
+      <div class="param-group-label">Materiál</div>
+      <div class="param-row">
+        <label>Filament (€/g)</label>
+        <input type="number" id="p_filament" value="0.015" step="0.001" min="0.005" max="0.1">
+      </div>
+    </div>
+
+    <div class="param-group">
+      <div class="param-group-label">Energia</div>
+      <div class="param-row">
+        <label>Elektrina (€/kWh)</label>
+        <input type="number" id="p_kwh" value="0.34" step="0.01" min="0.1" max="1">
+      </div>
+      <div class="param-row">
+        <label>Príkon tlačiarne (W)</label>
+        <input type="number" id="p_watt" value="350" step="10" min="100" max="1100">
+      </div>
+    </div>
+
+    <div class="param-group">
+      <div class="param-group-label">Práca</div>
+      <div class="param-row">
+        <label>Hodinová sadzba (€)</label>
+        <input type="number" id="p_hourly" value="10" step="1" min="5" max="50">
+      </div>
+    </div>
+
+    <div class="param-group">
+      <div class="param-group-label">Rámy</div>
+      <div class="param-row">
+        <label>Rám S 6×6 (€)</label>
+        <input type="number" id="p_ram_s" value="5" step="0.5" min="0" max="50">
+      </div>
+      <div class="param-row">
+        <label>Rám M 10×10 (€)</label>
+        <input type="number" id="p_ram_m" value="8" step="0.5" min="0" max="50">
+      </div>
+      <div class="param-row">
+        <label>Rám L 15×15 (€)</label>
+        <input type="number" id="p_ram_l" value="12" step="0.5" min="0" max="100">
+      </div>
+      <div class="param-row">
+        <label>Rám XL 20×20 (€)</label>
+        <input type="number" id="p_ram_xl" value="18" step="0.5" min="0" max="150">
+      </div>
+    </div>
+
+    <div class="param-group">
+      <div class="param-group-label">Náklady predaja</div>
+      <div class="param-row">
+        <label>DPH (%)</label>
+        <input type="number" id="p_dph" value="20" step="1" min="0" max="30">
+      </div>
+      <div class="param-row">
+        <label>Platobná brána (%)</label>
+        <input type="number" id="p_gateway" value="4" step="0.5" min="0" max="10">
+      </div>
+      <div class="param-row">
+        <label>PPC reklama (%)</label>
+        <input type="number" id="p_ppc" value="15" step="1" min="0" max="40">
+      </div>
+      <div class="param-row">
+        <label>Doprava (€)</label>
+        <input type="number" id="p_shipping" value="2.5" step="0.5" min="0" max="20">
+      </div>
+    </div>
+
+    <div class="param-group">
+      <div class="param-group-label">Farby</div>
+      <div class="param-row">
+        <label>Farby S (€)</label>
+        <input type="number" id="p_farby_s" value="0.5" step="0.1" min="0" max="20">
+      </div>
+      <div class="param-row">
+        <label>Farby M (€)</label>
+        <input type="number" id="p_farby_m" value="1.3" step="0.1" min="0" max="20">
+      </div>
+      <div class="param-row">
+        <label>Farby L (€)</label>
+        <input type="number" id="p_farby_l" value="2.9" step="0.1" min="0" max="30">
+      </div>
+      <div class="param-row">
+        <label>Farby XL (€)</label>
+        <input type="number" id="p_farby_xl" value="5.0" step="0.1" min="0" max="50">
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- SUMMARY -->
+    <div class="summary-cards" id="summary-cards">
+      <div class="card">
+        <div class="card-label">Produkty</div>
+        <div class="card-val">8</div>
+        <div class="card-sub">4 veľkosti × 2 varianty</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Avg. marža</div>
+        <div class="card-val" id="s_avg_margin">—</div>
+        <div class="card-sub">po DPH, bráne, PPC</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Best margin</div>
+        <div class="card-val" id="s_best">—</div>
+        <div class="card-sub" id="s_best_name">—</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Avg. zisk/kus</div>
+        <div class="card-val" id="s_avg_profit">—</div>
+        <div class="card-sub">priemer všetkých</div>
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-wrap">
+      <div class="table-header">
+        <div class="table-header-title">Produkty & Ceny</div>
+        <div style="font-size:11px;color:var(--muted);">Predajná cena je editovateľná</div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Produkt</th>
+            <th>Filament</th>
+            <th>Elektrina</th>
+            <th>Práca</th>
+            <th>Farby</th>
+            <th>Rám</th>
+            <th>Balenie</th>
+            <th>Doprava</th>
+            <th>Final cost</th>
+            <th>Predaj. cena</th>
+            <th>DPH+Brána+PPC</th>
+            <th>Zisk</th>
+            <th>Marža</th>
+          </tr>
+        </thead>
+        <tbody id="main-table"></tbody>
+      </table>
+    </div>
+
+    <!-- COST BREAKDOWN BARS -->
+    <div class="cost-breakdown">
+      <div class="cost-breakdown-title">Štruktúra nákladov — Model M 10×10 + rám</div>
+      <div id="bars"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <span>Lejer Price Dashboard</span>
+  <span>Základ: 10×10 = 83.68g, 7h33m (PrusaSlicer, 0.20mm, 20% infill, Generic PLA)</span>
+  <span>Elegoo Centauri Carbon 2 Combo</span>
+</footer>
+
+<script>
+// Base data from ODS
+const BASE_W = 83.68;
+const BASE_H = 7 + 33/60;
+const BASE_DIM = 10;
+const BASE_INFILL = 20;
+
+// Print times from slicer scaling
+function calcWeight(dim, infill) {
+  return BASE_W * Math.pow(dim / BASE_DIM, 3) * (infill / BASE_INFILL);
+}
+function calcPrintHours(dim, infill) {
+  return calcWeight(dim, infill) / (BASE_W / BASE_H);
+}
+
+// Work hours per product (active only)
+const workData = {
+  's': { printH: 20/60, paintH: 0.75, ramH: 0, balkH: 15/60, krabica: 0.3, vypln: 0.2, infill: 20, dim: 6 },
+  's_ram': { printH: 20/60, paintH: 0.75, ramH: 6/60, balkH: 15/60, krabica: 0.5, vypln: 0.3, infill: 20, dim: 6 },
+  'm': { printH: 25/60, paintH: 1.5, ramH: 0, balkH: 15/60, krabica: 0.5, vypln: 0.3, infill: 20, dim: 10 },
+  'm_ram': { printH: 25/60, paintH: 1.5, ramH: 6/60, balkH: 15/60, krabica: 0.7, vypln: 0.4, infill: 20, dim: 10 },
+  'l': { printH: 35/60, paintH: 3, ramH: 0, balkH: 20/60, krabica: 0.7, vypln: 0.4, infill: 20, dim: 15 },
+  'l_ram': { printH: 35/60, paintH: 3, ramH: 6/60, balkH: 20/60, krabica: 1.0, vypln: 0.5, infill: 20, dim: 15 },
+  'xl': { printH: 50/60, paintH: 5, ramH: 0, balkH: 25/60, krabica: 1.0, vypln: 0.5, infill: 25, dim: 20 },
+  'xl_ram': { printH: 50/60, paintH: 5, ramH: 6/60, balkH: 25/60, krabica: 1.5, vypln: 0.7, infill: 25, dim: 20 },
+};
+
+const products = [
+  { key: 's', name: 'Model S 6×6', hasRam: false, sizeKey: 's', priceId: 'price_s' },
+  { key: 's_ram', name: 'Model S + rám', hasRam: true, sizeKey: 's', priceId: 'price_s_ram' },
+  { key: 'm', name: 'Model M 10×10', hasRam: false, sizeKey: 'm', priceId: 'price_m' },
+  { key: 'm_ram', name: 'Model M + rám', hasRam: true, sizeKey: 'm', priceId: 'price_m_ram' },
+  { key: 'l', name: 'Model L 15×15', hasRam: false, sizeKey: 'l', priceId: 'price_l' },
+  { key: 'l_ram', name: 'Model L + rám', hasRam: true, sizeKey: 'l', priceId: 'price_l_ram' },
+  { key: 'xl', name: 'Model XL 20×20', hasRam: false, sizeKey: 'xl', priceId: 'price_xl' },
+  { key: 'xl_ram', name: 'Model XL + rám', hasRam: true, sizeKey: 'xl', priceId: 'price_xl_ram' },
+];
+
+const defaultPrices = { s: 45, s_ram: 60, m: 60, m_ram: 85, l: 100, l_ram: 140, xl: 150, xl_ram: 200 };
+const userPrices = { ...defaultPrices };
+
+function getP(id) { return parseFloat(document.getElementById(id).value) || 0; }
+
+function calcCosts(p) {
+  const filament_per_g = getP('p_filament');
+  const kwh_price = getP('p_kwh');
+  const watt = getP('p_watt');
+  const hourly = getP('p_hourly');
+  const dph = getP('p_dph') / 100;
+  const gateway = getP('p_gateway') / 100;
+  const ppc = getP('p_ppc') / 100;
+  const shipping = getP('p_shipping');
+
+  const ramPrices = { s: getP('p_ram_s'), m: getP('p_ram_m'), l: getP('p_ram_l'), xl: getP('p_ram_xl') };
+  const farbyPrices = { s: getP('p_farby_s'), m: getP('p_farby_m'), l: getP('p_farby_l'), xl: getP('p_farby_xl') };
+
+  const wd = workData[p.key];
+  const weight = calcWeight(wd.dim, wd.infill);
+  const printKwh = (watt / 1000) * calcPrintHours(wd.dim, wd.infill);
+
+  const filamentCost = weight * filament_per_g;
+  const elCost = printKwh * kwh_price;
+  const workCost = (wd.printH + wd.paintH + wd.ramH + wd.balkH) * hourly;
+  const farbyCost = farbyPrices[p.sizeKey];
+  const ramCost = p.hasRam ? ramPrices[p.sizeKey] : 0;
+  const stitok = p.hasRam ? 0.5 : 0.5;
+  const baleneCost = wd.krabica + wd.vypln;
+
+  const finalCost = filamentCost + elCost + workCost + farbyCost + ramCost + stitok + baleneCost + shipping;
+
+  const sellPrice = userPrices[p.key];
+  const dphCost = sellPrice * dph;
+  const gatewayCost = sellPrice * gateway;
+  const ppcCost = sellPrice * ppc;
+  const profit = sellPrice - finalCost - dphCost - gatewayCost - ppcCost;
+  const margin = sellPrice > 0 ? (profit / sellPrice) * 100 : 0;
+
+  return {
+    filamentCost, elCost, workCost, farbyCost, ramCost, stitok, baleneCost,
+    shipping, finalCost, sellPrice, dphCost, gatewayCost, ppcCost, profit, margin,
+    weight: Math.round(weight)
+  };
+}
+
+function marginClass(m) {
+  if (m >= 25) return 'badge-green';
+  if (m >= 15) return 'badge-orange';
+  return 'badge-red';
+}
+
+function fmt(v) { return v.toFixed(2); }
+
+function render() {
+  const tbody = document.getElementById('main-table');
+  tbody.innerHTML = '';
+
+  let totalMargin = 0, totalProfit = 0;
+  let bestMargin = -Infinity, bestName = '';
+
+  products.forEach(p => {
+    const c = calcCosts(p);
+    totalMargin += c.margin;
+    totalProfit += c.profit;
+    if (c.margin > bestMargin) { bestMargin = c.margin; bestName = p.name; }
+
+    const deductions = c.dphCost + c.gatewayCost + c.ppcCost;
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${p.name}</td>
+      <td>${fmt(c.filamentCost)} €</td>
+      <td>${fmt(c.elCost)} €</td>
+      <td>${fmt(c.workCost)} €</td>
+      <td>${fmt(c.farbyCost)} €</td>
+      <td>${fmt(c.ramCost)} €</td>
+      <td>${fmt(c.baleneCost)} €</td>
+      <td>${fmt(c.shipping)} €</td>
+      <td><strong>${fmt(c.finalCost)} €</strong></td>
+      <td><input type="number" class="price-input" value="${c.sellPrice}" min="0" step="1" data-key="${p.key}"></td>
+      <td style="color:var(--muted)">${fmt(deductions)} €</td>
+      <td style="color:${c.profit >= 0 ? 'var(--green)' : 'var(--red)'}">${fmt(c.profit)} €</td>
+      <td><span class="badge ${marginClass(c.margin)}">${c.margin.toFixed(1)}%</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // price inputs
+  tbody.querySelectorAll('.price-input').forEach(inp => {
+    inp.addEventListener('change', function() {
+      userPrices[this.dataset.key] = parseFloat(this.value) || 0;
+      render();
+    });
+  });
+
+  // summary
+  const avg = totalMargin / products.length;
+  document.getElementById('s_avg_margin').textContent = avg.toFixed(1) + '%';
+  document.getElementById('s_avg_margin').style.color = avg >= 25 ? 'var(--green)' : avg >= 15 ? 'var(--orange)' : 'var(--red)';
+  document.getElementById('s_best').textContent = bestMargin.toFixed(1) + '%';
+  document.getElementById('s_best_name').textContent = bestName;
+  document.getElementById('s_avg_profit').textContent = (totalProfit / products.length).toFixed(2) + ' €';
+
+  // bars for M + rám
+  const ref = calcCosts(products[3]);
+  const total = ref.finalCost + ref.dphCost + ref.gatewayCost + ref.ppcCost;
+  const segments = [
+    { label: 'Filament', val: ref.filamentCost, color: '#c8a96e' },
+    { label: 'Elektrina', val: ref.elCost, color: '#7eb88a' },
+    { label: 'Práca', val: ref.workCost, color: '#7eb8b8' },
+    { label: 'Farby', val: ref.farbyCost, color: '#b87eb8' },
+    { label: 'Rám', val: ref.ramCost, color: '#c8944a' },
+    { label: 'Balenie', val: ref.baleneCost, color: '#8aa0c8' },
+    { label: 'Doprava', val: ref.shipping, color: '#c87e7e' },
+    { label: 'DPH', val: ref.dphCost, color: '#6a6a60' },
+    { label: 'Brána', val: ref.gatewayCost, color: '#5a5a50' },
+    { label: 'PPC', val: ref.ppcCost, color: '#4a4a40' },
+  ];
+
+  const bars = document.getElementById('bars');
+  bars.innerHTML = segments.map(s => `
+    <div class="bar-row">
+      <div class="bar-label">${s.label}</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${Math.max(2, (s.val/total)*100).toFixed(1)}%;background:${s.color}"></div>
+      </div>
+      <div class="bar-val">${fmt(s.val)} €</div>
+    </div>
+  `).join('');
+
+  document.getElementById('legend').innerHTML = segments.map(s =>
+    `<div class="legend-item"><div class="legend-dot" style="background:${s.color}"></div>${s.label}</div>`
+  ).join('');
+}
+
+// init & listeners
+render();
+document.querySelectorAll('.params input').forEach(inp => {
+  inp.addEventListener('input', render);
+  inp.addEventListener('change', render);
+});
+</script>
+</body>
+</html>
